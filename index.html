@@ -40,6 +40,7 @@
     inset: 0;
     width: 100vw;
     height: 100vh;
+    height: 100dvh;
     z-index: -2;
   }
   #bg-scrim {
@@ -693,15 +694,16 @@
     frames.push(img);
   }
 
-  // Draw contained — whole frame visible, no crop or zoom.
-  // Source frames have thin black letterbox bars baked in; trim those only.
+  // Draw covering the whole viewport — fills every screen shape (phone,
+  // tablet, resized window); the overflow is cropped, never letterboxed.
+  // Source frames have thin black letterbox bars baked in; trim those first.
   function renderFrame(index) {
     const img = frames[index];
     if (!img || !img.complete || !img.naturalWidth) return;
     const barY = Math.round(img.naturalHeight * 0.036);
     const sh = img.naturalHeight - barY * 2;
     const cw = bgCanvas.width, ch = bgCanvas.height;
-    const scale = Math.min(cw / img.naturalWidth, ch / sh);
+    const scale = Math.max(cw / img.naturalWidth, ch / sh);
     const w = img.naturalWidth * scale, h = sh * scale;
     bgCtx.clearRect(0, 0, cw, ch);
     bgCtx.drawImage(img, 0, barY, img.naturalWidth, sh, (cw - w) / 2, (ch - h) / 2, w, h);
