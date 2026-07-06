@@ -1,0 +1,9 @@
+# macOS
+.DS_Store
+
+# Claude Code local config & skills (not part of the website)
+.claude/
+
+# Source documents — keep private, the site is public
+*.docx
+*.pdf

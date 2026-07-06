@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Scroll Animation</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { background: #000; }
+  .scroll-space { height: 800vh; }
+  canvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    display: block;
+  }
+</style>
+</head>
+<body>
+<canvas id="frames"></canvas>
+<div class="scroll-space"></div>
+
+<script>
+  const FRAME_COUNT = 300;
+  const framePath = (i) =>
+    `Frames/ezgif-frame-${String(i + 1).padStart(3, "0")}.jpg`;
+
+  const canvas = document.getElementById("frames");
+  const ctx = canvas.getContext("2d");
+
+  const images = [];
+  let loaded = 0;
+  for (let i = 0; i < FRAME_COUNT; i++) {
+    const img = new Image();
+    img.src = framePath(i);
+    img.onload = () => {
+      loaded++;
+      if (loaded === 1 || loaded === FRAME_COUNT) render(currentFrame);
+    };
+    images.push(img);
+  }
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = window.innerWidth * dpr;
+    canvas.height = window.innerHeight * dpr;
+    render(currentFrame);
+  }
+
+  // Draw the frame "contained" — the whole image visible edge to edge,
+  // never cropped or zoomed.
+  function render(frameFloat) {
+    const index = Math.min(
+      FRAME_COUNT - 1,
+      Math.max(0, Math.round(frameFloat))
+    );
+    const img = images[index];
+    if (!img || !img.complete || !img.naturalWidth) return;
+
+    const cw = canvas.width;
+    const ch = canvas.height;
+    const scale = Math.min(cw / img.naturalWidth, ch / img.naturalHeight);
+    const w = img.naturalWidth * scale;
+    const h = img.naturalHeight * scale;
+    const x = (cw - w) / 2;
+    const y = (ch - h) / 2;
+
+    ctx.clearRect(0, 0, cw, ch);
+    ctx.drawImage(img, x, y, w, h);
+  }
+
+  let targetFrame = 0;
+  let currentFrame = 0;
+
+  function onScroll() {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = max > 0 ? window.scrollY / max : 0;
+    targetFrame = progress * (FRAME_COUNT - 1);
+  }
+
+  // Smoothly ease the displayed frame toward the scroll target.
+  function tick() {
+    currentFrame += (targetFrame - currentFrame) * 0.12;
+    if (Math.abs(targetFrame - currentFrame) < 0.01) {
+      currentFrame = targetFrame;
+    }
+    render(currentFrame);
+    requestAnimationFrame(tick);
+  }
+
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", resize);
+  resize();
+  onScroll();
+  requestAnimationFrame(tick);
+</script>
+</body>
+</html>
